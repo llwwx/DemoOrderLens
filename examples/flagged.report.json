@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "variants": 1,
+    "queries": 2,
+    "unstable_queries": 1,
+    "max_flip_rate": 0.5,
+    "worst_accuracy": 0.5
+  },
+  "details": {
+    "reference_accuracy": 1.0,
+    "variants": [
+      {
+        "id": "v",
+        "order": [
+          "d2",
+          "d1"
+        ],
+        "flip_rate": 0.5,
+        "flipped_ids": [
+          "q1"
+        ],
+        "accuracy": 0.5
+      }
+    ],
+    "unstable_ids": [
+      "q1"
+    ]
+  }
+}
