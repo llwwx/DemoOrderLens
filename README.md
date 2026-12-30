@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="DemoOrderLens · Measure prediction changes when demonstration order is permuted." width="100%">
+<img src="assets/banner.svg" alt="DemoOrderLens · One lost answer offsets a newly correct answer" width="100%">
 
-**Measure prediction changes when demonstration order is permuted.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**See which correct answers regress when few-shot examples are reordered, even if accuracy stays flat.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/DemoOrderLens/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+Choose a prompt order by checking what changed for each query. If a previously working case must stay correct, review `lost_correct` alongside the accuracy score.
 
 ## One minute · Same accuracy, different failures
 
@@ -38,13 +38,17 @@ python demoorderlens.py examples/swapped_errors.json --json
 
 Set an inclusive limit in [0,1] with complete `truth`. Each variant divides `lost_correct` count by the number of correct **reference** answers. Zero correct reference answers makes this rate undefined and the option invalid. `gained_correct` and `wrong_to_wrong` are reported separately. The original flip-rate gate remains active.
 
+<img src="assets/demo.svg" alt="swapped_errors.json · DemoOrderLens terminal output and exit 1" width="100%">
+
 ## Why DemoOrderLens?
 
 - A permutation flips an answer.
 - Aggregate accuracy hides different mistakes.
 - The worst ordering is missed.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · max_flip_rate" width="100%">
+<img src="assets/concept.svg" alt="One lost answer offsets a newly correct answer" width="100%">
+
+`q1` changes from A to B and `q2` changes from A to B. Only **one** query started correct, and it is lost. The regression rate is 1/1.
 
 ## Quick start
 
@@ -61,8 +65,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 demoorderlens examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="DemoOrderLens terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -152,6 +154,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 Keep the model, sampling seed, template, evaluation set and other settings fixed. The checker reads exported predictions without running a model. Paired differences alone cannot establish causality.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

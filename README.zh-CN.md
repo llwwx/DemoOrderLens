@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="DemoOrderLens · 配对实验中的少样本示例顺序敏感性、错误翻转及最差准确率" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="DemoOrderLens · 答对转错与答错转对各一题" width="100%">
 
-**配对实验中的少样本示例顺序敏感性、错误翻转及最差准确率**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+**比较少样本示例重排前后的逐题答案，即使准确率不变，也能发现原先答对的问题转错。**
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/DemoOrderLens/actions/workflows/ci.yml)
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+选择提示词顺序时逐题查看差异。如果已有正确答案必须保持，就把 `lost_correct` 与准确率一起核对。
 
 ## 一分钟上手 · 准确率相同，答错的问题却变了
 
@@ -38,13 +38,17 @@ python demoorderlens.py examples/swapped_errors.json --json
 
 提供完整 `truth`，并将门槛设为 [0,1] 内的值，含边界。每个变体以 `lost_correct` 的数量除以**参考顺序答对的题数**。若参考顺序没有答对任何题，此项无定义，启用时会报输入错误。新答对的 `gained_correct` 和错到错的 `wrong_to_wrong` 分别列出。原翻转率检查仍生效。
 
+<img src="assets/demo.zh-CN.svg" alt="swapped_errors.json 的终端结果及退出码 1" width="100%">
+
 ## 为什么用 DemoOrderLens
 
 - 重排示例后答案翻转。
 - 平均准确率掩盖不同错误。
 - 最差顺序未被发现。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · max_flip_rate" width="100%">
+<img src="assets/concept.zh-CN.svg" alt="答对转错与答错转对各一题" width="100%">
+
+`q1` 与 `q2` 的答案都从 A 变成 B。最初只答对了**一道题**，重排后该题答错，退化率为 1/1。
 
 ## 快速开始
 
@@ -61,8 +65,6 @@ demoorderlens examples/clean.json --json
 ```bash
 demoorderlens examples/flagged.json
 ```
-
-<img src="assets/demo.zh-CN.svg" alt="DemoOrderLens 两组示例的终端输出及退出码 0 和 1" width="100%">
 
 ## 工作原理
 
@@ -152,6 +154,8 @@ demoorderlens [-h] [--version] [--json] input
 请固定模型、采样种子、模板、评估集和其他设置。工具只读取导出的预测，不运行模型。配对差异本身不能证明因果关系。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 
