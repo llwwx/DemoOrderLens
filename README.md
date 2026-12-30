@@ -12,6 +12,32 @@
 
 </div>
 
+## One minute · Same accuracy, different failures
+
+Both orders score 50%. One fixes `q2` while losing the only previously correct answer, `q1`. Set `max_regression_rate: 0` to prevent that tradeoff even when all flips are permitted.
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python demoorderlens.py examples/swapped_errors.json --json
+```
+
+[Input](examples/swapped_errors.json) · [Full report](examples/swapped_errors.report.json) · Exit `1` · `summary`
+
+```json
+{
+  "variants": 1,
+  "queries": 2,
+  "unstable_queries": 2,
+  "max_flip_rate": 1.0,
+  "worst_accuracy": 0.5,
+  "reference_correct": 1,
+  "max_regression_rate": 1.0
+}
+```
+
+Set an inclusive limit in [0,1] with complete `truth`. Each variant divides `lost_correct` count by the number of correct **reference** answers. Zero correct reference answers makes this rate undefined and the option invalid. `gained_correct` and `wrong_to_wrong` are reported separately. The original flip-rate gate remains active.
+
 ## Why DemoOrderLens?
 
 - A permutation flips an answer.

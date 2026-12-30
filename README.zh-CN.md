@@ -12,6 +12,32 @@
 
 </div>
 
+## 一分钟上手 · 准确率相同，答错的问题却变了
+
+两种顺序的准确率都是 50%。变体答对了 `q2`，却丢掉原来唯一答对的 `q1`。即使允许全部预测翻转，设置 `max_regression_rate: 0` 仍会发现这种退化。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python demoorderlens.py examples/swapped_errors.json --json
+```
+
+[完整输入](examples/swapped_errors.json) · [完整报告](examples/swapped_errors.report.json) · 退出码 `1` · `summary`
+
+```json
+{
+  "variants": 1,
+  "queries": 2,
+  "unstable_queries": 2,
+  "max_flip_rate": 1.0,
+  "worst_accuracy": 0.5,
+  "reference_correct": 1,
+  "max_regression_rate": 1.0
+}
+```
+
+提供完整 `truth`，并将门槛设为 [0,1] 内的值，含边界。每个变体以 `lost_correct` 的数量除以**参考顺序答对的题数**。若参考顺序没有答对任何题，此项无定义，启用时会报输入错误。新答对的 `gained_correct` 和错到错的 `wrong_to_wrong` 分别列出。原翻转率检查仍生效。
+
 ## 为什么用 DemoOrderLens
 
 - 重排示例后答案翻转。

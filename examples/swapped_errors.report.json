@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "variants": 1,
+    "queries": 2,
+    "unstable_queries": 2,
+    "max_flip_rate": 1.0,
+    "worst_accuracy": 0.5,
+    "reference_correct": 1,
+    "max_regression_rate": 1.0
+  },
+  "details": {
+    "reference_accuracy": 0.5,
+    "variants": [
+      {
+        "id": "v",
+        "order": [
+          "d2",
+          "d1"
+        ],
+        "flip_rate": 1.0,
+        "flipped_ids": [
+          "q1",
+          "q2"
+        ],
+        "accuracy": 0.5,
+        "lost_correct": [
+          "q1"
+        ],
+        "gained_correct": [
+          "q2"
+        ],
+        "wrong_to_wrong": [],
+        "regression_rate": 1.0
+      }
+    ],
+    "unstable_ids": [
+      "q1",
+      "q2"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Measure prediction changes when demonstration order is permuted."""
 
 from __future__ import annotations
 
@@ -51,6 +51,26 @@ PROJECT = "DemoOrderLens"
 TAGLINE = "Measure prediction changes when demonstration order is permuted."
 
 
+def _transitions(reference, predicted, truth, changed, baseline_correct):
+    """Partition flips so an improvement cannot cancel an unrelated regression."""
+    lost = []
+    gained = []
+    still_wrong = []
+    for query in changed:
+        if reference[query] == truth[query]:
+            lost.append(query)
+        elif predicted[query] == truth[query]:
+            gained.append(query)
+        else:
+            still_wrong.append(query)
+    return {
+        "lost_correct": lost,
+        "gained_correct": gained,
+        "wrong_to_wrong": still_wrong,
+        "regression_rate": len(lost) / baseline_correct,
+    }
+
+
 def analyze(data, base_dir):
     def parse(r):
         k = r["id"]
@@ -82,6 +102,14 @@ def analyze(data, base_dir):
         )
     ):
         raise ValueError("invalid policy or truth")
+    regression_limit = None
+    if "max_regression_rate" in data:
+        regression_limit = num(data["max_regression_rate"])
+        if truth is None or not 0 <= regression_limit <= 1:
+            raise ValueError("max_regression_rate requires truth and a limit in [0,1]")
+        baseline_correct = sum(base[q] == truth[q] for q in base)
+        if not baseline_correct:
+            raise ValueError("regression rate undefined without a correct reference answer")
     ids = {rid}
     orders = {order}
     out = []
@@ -110,9 +138,13 @@ def analyze(data, base_dir):
                 "accuracy": acc(p),
             }
         )
+        if regression_limit is not None:
+            transitions = _transitions(base, p, truth, changed, baseline_correct)
+            out[-1].update(transitions)
+            bad += transitions["regression_rate"] > regression_limit
     if not out:
         raise ValueError("need variants")
-    return report(
+    result = report(
         not bad,
         {
             "variants": len(out),
@@ -125,6 +157,13 @@ def analyze(data, base_dir):
         },
         {"reference_accuracy": acc(base), "variants": out, "unstable_ids": sorted(unstable)},
     )
+
+    if regression_limit is not None:
+        result["summary"].update(
+            reference_correct=baseline_correct,
+            max_regression_rate=max(row["regression_rate"] for row in out),
+        )
+    return result
 
 
 def main(argv=None):
@@ -143,7 +182,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:
