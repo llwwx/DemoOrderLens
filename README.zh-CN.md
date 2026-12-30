@@ -66,7 +66,7 @@ demoorderlens examples/flagged.json
 
 ## 工作原理
 
-reference 与 variants 各含 id、demo_order 和 predictions。各变体须为同一批示例的不同排列。可提供完整 truth，按查询逐一比较翻转率与 [0,1] 的 max_flip_rate。
+按查询 ID 逐一比较各排列与基准。翻转率为标签发生变化的查询数除以查询总数。报告列出至少变化过一次的查询。提供 `truth` 后，最差准确率取基准及全部变体中的最低值。
 
 ## 集成示例
 
@@ -110,7 +110,7 @@ demoorderlens examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`reference` 和 `variants` 中至少一个变体都需使用互不重复的非空字符串 `id`。各 `demo_order` 必须是同一组至少两个唯一示例 ID 的不同排列。非空的 `predictions` 和可选的 `truth` 必须覆盖完全相同的查询 ID，标签均为字符串。`max_flip_rate` 位于 [0, 1]。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -149,7 +149,7 @@ demoorderlens [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-其余模型和采样设置需保持一致，结果只描述配对差异。
+请固定模型、采样种子、模板、评估集和其他设置。工具只读取导出的预测，不运行模型。配对差异本身不能证明因果关系。
 
 ## 开发验证
 

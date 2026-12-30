@@ -66,7 +66,7 @@ demoorderlens examples/flagged.json
 
 ## How it works
 
-Compare paired predictions across controlled permutations of the same demonstrations. Compute per-query agreement and worst permutation accuracy (if labels supplied) while checking full query alignment and identical demo membership.
+Compare each permutation with the reference by query ID. The flip rate is the number of changed labels divided by the query count. The report lists queries that changed at least once. With `truth`, the worst accuracy is the minimum across the reference and all variants.
 
 ## Integration
 
@@ -110,7 +110,7 @@ demoorderlens examples/clean.json --json > report.json
 
 ## Input and output
 
-reference and variants of {id,demo_order:[unique IDs],predictions:{queryID:label}}; optional truth map exactly covering reference query IDs; max_flip_rate in [0,1]. Variants must be distinct permutations, not changed example sets.
+Give `reference` and at least one entry in `variants` distinct nonempty string `id` values. Each `demo_order` must be a different permutation of the same two or more unique demo IDs. The nonempty `predictions` maps and optional `truth` map must cover identical query IDs with string labels. Set `max_flip_rate` in [0, 1].
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -149,7 +149,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Descriptive paired stability, not a causal guarantee. Model, sampling seed, template, evaluation set and other settings must be held fixed. No model execution.
+Keep the model, sampling seed, template, evaluation set and other settings fixed. The checker reads exported predictions without running a model. Paired differences alone cannot establish causality.
 
 ## Development
 
